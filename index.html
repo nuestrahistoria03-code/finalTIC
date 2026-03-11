@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trabajo Final - Integración pedagógica de las TIC - UTEL</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00B140; 
+            --primary-dark: #007a2c;
+            --primary-deep: #004d1c;
+            --primary-light: #e8f5e9;
+            --accent: #dcfd8b; 
+            --bg: #f4f7f4;
+            --white: #ffffff;
+            --text-main: #1a1c1a;
+            --text-muted: #4b554b;
+            --border: #d1dfd1;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            
+            --font-size-base: 16px;
+            --font-size-nav: 15px;
+            --font-size-h3: 22px;
+            --font-size-body: 19px; 
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text-main); 
+            display: flex; 
+            min-height: 100vh; 
+            overflow: hidden;
+            font-size: var(--font-size-base);
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar { 
+            width: 350px; 
+            background-color: var(--primary-deep); 
+            color: var(--white); 
+            display: flex; 
+            flex-direction: column; 
+            position: fixed; 
+            height: 100vh; 
+            z-index: 100; 
+            border-right: 4px solid var(--primary); 
+        }
+        .sidebar-header { 
+            padding: 40px 25px; 
+            text-align: center; 
+            background: linear-gradient(to bottom, #005a21, var(--primary-deep)); 
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar-header h2 { font-family: 'Poppins'; font-size: 24px; color: var(--accent); letter-spacing: 1px; }
+        .sidebar-header p { font-size: 12px; color: var(--white); text-transform: uppercase; font-weight: 700; margin-top: 8px; opacity: 0.8; }
+
+        .sidebar-nav { flex-grow: 1; padding: 15px 0; overflow-y: auto; }
+        .nav-group { 
+            padding: 25px 25px 10px; 
+            font-size: 11px; 
+            color: var(--accent); 
+            font-weight: 800; 
+            text-transform: uppercase; 
+            letter-spacing: 1.5px; 
+            opacity: 0.8;
+        }
+        
+        .nav-item { 
+            padding: 14px 25px; 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            cursor: pointer; 
+            transition: var(--transition); 
+            color: #e0eadd; 
+            text-decoration: none; 
+            font-size: var(--font-size-nav); 
+            border: none; 
+            background: transparent; 
+            width: 100%; 
+            text-align: left; 
+        }
+        .nav-item:hover { color: var(--accent); background: rgba(255, 255, 255, 0.05); }
+        .nav-item.active { 
+            background-color: rgba(255, 255, 255, 0.1); 
+            color: var(--white); 
+            border-right: 6px solid var(--accent); 
+            font-weight: 700; 
+        }
+        .nav-item i { width: 22px; font-size: 18px; color: var(--accent); opacity: 0.9; }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { 
+            margin-left: 350px; 
+            flex-grow: 1; 
+            height: 100vh; 
+            overflow-y: auto; 
+            padding: 50px; 
+            display: flex; 
+            flex-direction: column; 
+            background-image: linear-gradient(135deg, rgba(0, 177, 64, 0.03) 0%, transparent 100%);
+        }
+        
+        header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 40px; 
+            background: var(--white); 
+            padding: 25px 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.04); 
+            border-left: 10px solid var(--primary); 
+        }
+        .header-title h1 { font-family: 'Poppins'; font-size: 24px; color: var(--primary-deep); font-weight: 700; line-height: 1.2; max-width: 800px; }
+        .header-title p { font-size: 14px; color: var(--primary-dark); font-weight: 700; margin-top: 5px; }
+
+        /* --- SECTIONS --- */
+        .section { display: none; animation: fadeIn 0.4s ease-out; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- CARDS --- */
+        .grid { display: grid; gap: 30px; margin-bottom: 30px; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+        .card { 
+            background: var(--white); 
+            padding: 40px; 
+            border-radius: 25px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03); 
+            border: 1px solid var(--border); 
+            transition: var(--transition); 
+        }
+        .card:hover { border-color: var(--primary); transform: translateY(-5px); }
+        .card h3 { 
+            font-family: 'Poppins'; 
+            font-size: var(--font-size-h3); 
+            margin-bottom: 20px; 
+            color: var(--primary-deep); 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            font-weight: 700;
+        }
+        .card h3 i { color: var(--primary); background: var(--primary-light); width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
+        .card p { font-size: var(--font-size-body); line-height: 1.8; color: var(--text-main); }
+
+        /* --- TEXT STYLES --- */
+        .highlight-box { 
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-deep)); 
+            color: var(--white); 
+            padding: 45px; 
+            border-radius: 30px; 
+            margin-bottom: 40px; 
+            box-shadow: 0 12px 30px rgba(0, 77, 28, 0.2); 
+        }
+        .highlight-box h2 { font-family: 'Poppins'; font-size: 30px; margin-bottom: 15px; color: var(--accent); }
+        .highlight-box p { font-size: 21px; line-height: 1.7; opacity: 0.95; }
+
+        .cite { 
+            background: var(--primary-light); 
+            border-left: 6px solid var(--primary); 
+            padding: 25px; 
+            margin: 20px 0; 
+            border-radius: 0 20px 20px 0; 
+        }
+        .cite-text { font-style: italic; font-size: 19px; color: var(--primary-deep); font-weight: 500; line-height: 1.6; }
+        .cite-author { display: block; margin-top: 15px; font-weight: 700; color: var(--primary-dark); font-size: 14px; text-transform: uppercase; }
+
+        /* --- SFT COMMENTARY STYLES --- */
+        .sft-commentary-container { margin-top: 30px; }
+        .sft-item { 
+            background: var(--white); 
+            border-radius: 20px; 
+            padding: 30px; 
+            margin-bottom: 25px; 
+            border-left: 8px solid var(--primary); 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+        .sft-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .sft-title { font-weight: 800; color: var(--primary-deep); font-size: 21px; }
+        .sft-group { font-size: 14px; color: var(--primary-dark); font-weight: 700; }
+        .sft-problem { background: #fff5f5; padding: 15px; border-radius: 12px; font-size: 17px; margin-bottom: 15px; border-left: 4px solid #f87171; color: #b91c1c; font-weight: 600; }
+        .sft-critique { font-size: 18px; line-height: 1.6; color: var(--text-main); font-style: italic; }
+
+        /* --- DATA TABLES --- */
+        .data-table-container { border-radius: 20px; overflow: hidden; border: 1px solid var(--border); margin-top: 30px; }
+        table { width: 100%; border-collapse: collapse; background: white; font-size: 17px; }
+        th { background: var(--primary-deep); color: var(--accent); text-align: left; padding: 20px; font-weight: 700; text-transform: uppercase; }
+        td { padding: 20px; border-bottom: 1px solid var(--primary-light); }
+
+        /* --- FOOTER --- */
+        .footer { 
+            margin-top: auto; 
+            padding: 40px 0; 
+            text-align: center; 
+            border-top: 2px solid var(--border); 
+            color: var(--primary-dark); 
+            font-size: 14px; 
+            font-weight: 700;
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .sidebar { width: 90px; }
+            .sidebar span, .sidebar p, .nav-group { display: none; }
+            .sidebar-header h2 { font-size: 14px; }
+            .main-content { margin-left: 90px; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2>UTEL</h2>
+            <p>TRABAJO FINAL • DOCTORADO</p>
+        </div>
+        <div class="sidebar-nav">
+            <div class="nav-group">Identificación</div>
+            <button class="nav-item active" onclick="showSection('portada', this)">
+                <i class="fa-solid fa-file-invoice"></i>
+                <span>Portada de Proyecto</span>
+            </button>
+
+            <div class="nav-group">1. Metodología</div>
+            <button class="nav-item" onclick="showSection('metodologia', this)">
+                <i class="fa-solid fa-microscope"></i>
+                <span>Selección y Planteamiento</span>
+            </button>
+            <button class="nav-item" onclick="showSection('sujeto', this)">
+                <i class="fa-solid fa-people-arrows"></i>
+                <span>Interacción y Decisiones</span>
+            </button>
+            
+            <div class="nav-group">2. Contexto Educativo</div>
+            <button class="nav-item" onclick="showSection('contexto', this)">
+                <i class="fa-solid fa-landmark"></i>
+                <span>Encuadre y Justificación</span>
+            </button>
+            <button class="nav-item" onclick="showSection('indicadores', this)">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Indicadores del Caso</span>
+            </button>
+            
+            <div class="nav-group">3. Propuesta TIC</div>
+            <button class="nav-item" onclick="showSection('practicas', this)">
+                <i class="fa-solid fa-laptop-code"></i>
+                <span>Descripción de Solución</span>
+            </button>
+            <button class="nav-item" onclick="showSection('samsung_sft', this)">
+                <i class="fa-solid fa-database"></i>
+                <span>Evidencia Samsung SFT</span>
+            </button>
+            <button class="nav-item" onclick="showSection('problemas', this)">
+                <i class="fa-solid fa-puzzle-piece"></i>
+                <span>Problemas y Viabilidad</span>
+            </button>
+            
+            <div class="nav-group">4. Resultados Finales</div>
+            <button class="nav-item" onclick="showSection('conclusiones', this)">
+                <i class="fa-solid fa-flag-checkered"></i>
+                <span>Conclusiones y Alcances</span>
+            </button>
+            <button class="nav-item" onclick="showSection('logros', this)">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Logros y Alternativas</span>
+            </button>
+            <button class="nav-item" onclick="showSection('referencias', this)">
+                <i class="fa-solid fa-list-ul"></i>
+                <span>Referencias APA</span>
+            </button>
+        </div>
+        <div style="padding: 25px; text-align: center; font-size: 13px; color: var(--accent); background: rgba(0,0,0,0.3); font-weight: 700; letter-spacing: 1px;">
+            08 MARZO 2026
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header>
+            <div class="header-title">
+                <h1 id="s-title">Proyecto Doctoral</h1>
+                <p id="s-subtitle">Integración pedagógica de las TIC más allá de la ofimática: un enfoque desde Soacha, Cundinamarca</p>
+            </div>
+            <div>
+                
+            </div>
+        </header>
+
+        <!-- SECCIÓN 0: PORTADA -->
+        <section id="portada" class="section active">
+            <div class="card" style="text-align: center; border-top: 15px solid var(--primary);">
+                <p style="font-weight: 800; color: var(--primary-dark); font-size: 14px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px;">Título del Proyecto Final</p>
+                <h2 style="font-family: 'Poppins'; font-size: 44px; color: var(--primary-deep); margin-bottom: 40px; line-height: 1.2; text-transform: uppercase;">Integración pedagógica de las TIC más allá de la ofimática: un enfoque desde Soacha, Cundinamarca</h2>
+                
+                <div style="margin: 40px 0;">
+                    <p style="font-weight: 700; color: var(--primary-dark); font-size: 15px; letter-spacing: 1px; text-transform: uppercase;">Materia</p>
+                    <p style="font-size: 26px; margin-bottom: 30px; font-weight: 600;">Introducción a las Tecnologías de la Información y la Comunicación</p>
+                    
+                    <p style="font-weight: 700; color: var(--primary-dark); font-size: 15px; letter-spacing: 1px; text-transform: uppercase;">Doctorado</p>
+                    <p style="font-size: 24px; margin-bottom: 30px;">Doctorado en Educación</p>
+                    
+                    <div class="grid grid-2" style="margin-top: 40px;">
+                        <div class="card" style="background: var(--primary-light); border: none; padding: 35px;">
+                            <p style="font-weight: 800; color: var(--primary-deep); font-size: 13px; text-transform: uppercase; margin-bottom: 10px;">Autores</p>
+                            <p style="font-size: 20px; margin-bottom: 5px; font-weight: 600;">Karen Vanessa Salcedo Arellano</p>
+                            <p style="font-size: 20px; font-weight: 600;">Mauricio Alirio Sánchez Bello</p>
+                        </div>
+                        <div class="card" style="background: var(--primary-light); border: none; padding: 35px;">
+                            <p style="font-weight: 800; color: var(--primary-deep); font-size: 13px; text-transform: uppercase; margin-bottom: 10px;">Matrícula</p>
+                            <p style="font-size: 20px; margin-bottom: 5px;">200593829</p>
+                            <p style="font-size: 20px;">200593830</p>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 40px; padding: 30px; background: #fff; border: 1px solid var(--border); border-radius: 15px;">
+                        <p style="font-weight: 700; color: var(--primary-dark); font-size: 13px; text-transform: uppercase; margin-bottom: 10px;">Unidad #4</p>
+                        <p style="font-size: 20px; font-weight: 600;">Administración de servicios para las Tecnologías de la Información y la Comunicación</p>
+                    </div>
+
+                    <div style="margin-top: 40px;">
+                        <p style="font-weight: 700; color: var(--primary-dark); font-size: 15px; letter-spacing: 1px; text-transform: uppercase;">Catedrático</p>
+                        <p style="font-size: 24px; font-weight: 700; color: var(--primary-deep);">Dr. Alan Edgar Sanchez Jiménez</p>
+                    </div>
+
+                    <div style="margin-top: 50px; border-top: 2px solid var(--border); padding-top: 25px;">
+                        <p style="font-weight: 700; font-size: 22px; color: var(--primary-deep);">FECHA DE ENTREGA FINAL: 08 DE MARZO DE 2026</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 1: METODOLOGÍA -->
+        <section id="metodologia" class="section">
+            <div class="highlight-box">
+                <h2>1.1 Selección y Planteamiento del Caso</h2>
+                <p>Nuestra investigación adopta el método de estudio de caso (Bates, 2019) para abordar el reduccionismo instrumental en Soacha, transformando la percepción de la tecnología como simple herramienta de oficina hacia un mediador de aprendizaje crítico.</p>
+            </div>
+            <div class="grid grid-2">
+                <div class="card">
+                    <h3><i class="fa-solid fa-microscope"></i> Método de Caso</h3>
+                    <p>El estudio se ancla en una perspectiva de doble orientación descriptiva y propositiva. Esta metodología permite identificar las causas del problema y proponer soluciones viables apoyadas en las TIC bajo un contexto real.</p>
+                    <div class="cite">
+                        <p class="cite-text">"Este enfoque permite analizar una situación educativa real para proponer soluciones viables apoyadas en las TIC."</p>
+                        <span class="cite-author">Bates (2019)</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-bullseye"></i> El Problema Pedagógico</h3>
+                    <p>En Soacha, el uso de las TIC se limita a funciones ofimáticas: guías en Word, tareas en PDF, presentaciones estáticas. Esta práctica desconecta la escuela de la vida y refuerza una lógica transmisiva que desaprovecha el potencial creativo del estudiante.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 1.2: SUJETO Y DECISIONES -->
+        <section id="sujeto" class="section">
+            <div class="grid grid-2">
+                <div class="card">
+                    <h3><i class="fa-solid fa-people-arrows"></i> Interacción Sujeto-Objeto</h3>
+                    <p>La propuesta busca que el estudiante deje de ser un consumidor pasivo del objeto tecnológico para convertirse en un <strong>autor activo</strong> de soluciones territoriales, utilizando las TIC como herramientas simbólicas de empoderamiento.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-user-check"></i> Toma de Decisiones</h3>
+                    <p>Decidir sobre la integración de herramientas digitales no como fines, sino como medios. La solución implica elegir analíticas para el cuidado preventivo y gamificación para generar un compromiso intrínseco con el conocimiento.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: CONTEXTO Y JUSTIFICACIÓN -->
+        <section id="contexto" class="section">
+            <div class="grid grid-2">
+                <div class="card">
+                    <span class="badge badge-accent">Encuadre Epistémico</span>
+                    <h3><i class="fa-solid fa-brain"></i> Socioconstructivismo</h3>
+                    <p>Basado en Vygotsky (1978), el conocimiento se construye en interacción mediada por artefactos. Las TIC deben potenciar la colaboración y la acción comunitaria para transformar el contexto de Soacha.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-accent">Justificación</span>
+                    <h3><i class="fa-solid fa-scale-balanced"></i> Escenario Crítico</h3>
+                    <p>Soacha presenta vulnerabilidad extrema y traumas industriales. Justificamos el caso por la urgencia de usar la tecnología para sanar el tejido social y ofrecer alternativas educativas de alta calidad a una población históricamente marginada.</p>
+                </div>
+            </div>
+            <div class="card" style="margin-top: 30px; border-left: 10px solid var(--primary);">
+                <h3><i class="fa-solid fa-history"></i> Contexto Histórico y Educativo</h3>
+                <p>En Colombia, las políticas de inclusión digital se han centrado en infraestructura. En Soacha, esta brecha se intensifica por la alta rotación docente y la presión administrativa que relega la innovación pedagógica a un segundo plano.</p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2.2: INDICADORES -->
+        <section id="indicadores" class="section">
+            <div class="card">
+                <h3><i class="fa-solid fa-chart-pie"></i> Indicadores del Caso en Soacha</h3>
+                <div class="data-table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Indicador</th>
+                                <th>Realidad Detectada en el Territorio</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Vulnerabilidad</strong></td>
+                                <td>Economía informal, dinámicas migratorias masivas y alta tasa de trabajo juvenil.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Trauma Comunitario</strong></td>
+                                <td>Signos de estrés post-traumático derivados de crisis industriales y violencia local.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Barreras Docentes</strong></td>
+                                <td>Alta rotación docente, sobrecarga administrativa y falta de formación en pedagogía digital crítica.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: DESCRIPCIÓN PRÁCTICAS -->
+        <section id="practicas" class="section">
+            <div class="highlight-box">
+                <h2>3.1 Los Tres Ejes de Transformación</h2>
+                <p>Estrategia diseñada para convertir las TIC en mediadoras críticas de la realidad social, superando la entrega pasiva de información.</p>
+            </div>
+            <div class="grid grid-3">
+                <div class="card">
+                    <h3 style="color: var(--primary-dark);"><i class="fa-solid fa-satellite-dish"></i> Alertas</h3>
+                    <p>Analítica en Classroom para detectar deserción. La ausencia suele ser supervivencia (trabajo), no indolencia académica.</p>
+                </div>
+                <div class="card">
+                    <h3 style="color: var(--primary-dark);"><i class="fa-solid fa-users-viewfinder"></i> Interacción</h3>
+                    <p>Foros significativos sobre violencia de género e higiene menstrual. Retroalimentación formativa, constante y empática.</p>
+                </div>
+                <div class="card">
+                    <h3 style="color: var(--primary-dark);"><i class="fa-solid fa-gamepad"></i> Gamificación</h3>
+                    <p>Misiones auténticas vinculadas al territorio (Kapp, 2012). Compromiso por el sentido del impacto social y la autorregulación.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3.2: EVIDENCIA SAMSUNG SFT (COMENTADA SEGÚN TRABAJO FINAL) -->
+        <section id="samsung_sft" class="section">
+            <div class="highlight-box" style="background: var(--white); color: var(--text-main); border: 2px solid var(--primary);">
+                <h2 style="color: var(--primary-deep);">3.2 Evidencia: Samsung Solve for Tomorrow</h2>
+                <p>El análisis de 45 propuestas estudiantiles revela una <strong>brecha crítica</strong>: los jóvenes tienen la voluntad de cambio, pero carecen de la mediación tecnológica para concretar soluciones estructuradas de alto impacto.</p>
+            </div>
+            
+            <div class="sft-commentary-container">
+                <div class="sft-item">
+                    <div class="sft-header">
+                        <span class="sft-title">Proyecto M-POLECT</span>
+                        <span class="sft-group">GRUPO 1102</span>
+                    </div>
+                    <div class="sft-problem">Problemática: Violencia de género en el entorno familiar y comunitario de Soacha.</div>
+                    <p class="sft-critique">"Su solución inicial fue una campaña de recaudación analógica. Aquí detectamos la brecha: el estudiante es consciente del problema (empatía), pero su respuesta carece de herramientas digitales para la investigación, recolección de datos o la modelación de impacto sistémico."</p>
+                </div>
+
+                <div class="sft-item">
+                    <div class="sft-header">
+                        <span class="sft-title">Proyecto CHOMINES</span>
+                        <span class="sft-group">GRUPO 1103</span>
+                    </div>
+                    <div class="sft-problem">Problemática: Salud mental y apoyo psicosocial post-trauma por crisis industriales.</div>
+                    <p class="sft-critique">"Muestran una empatía genuina con el dolor de sus vecinos, pero su propuesta carece de integración con herramientas digitales de monitoreo emocional o redes de apoyo virtuales que facilitarían una ayuda escalable y oportuna."</p>
+                </div>
+
+                <div class="sft-item">
+                    <div class="sft-header">
+                        <span class="sft-title">Proyecto SCHOOL TECH</span>
+                        <span class="sft-group">GRUPO 1004</span>
+                    </div>
+                    <div class="sft-problem">Problemática: Infraestructura escolar deficiente y condiciones de aprendizaje precarias.</div>
+                    <p class="sft-critique">"El proyecto revela capacidad de diagnóstico crítico, pero la solución no aprovecha plataformas de acción ciudadana o gestión de datos abiertos para visibilizar la problemática ante entes gubernamentales de forma técnica."</p>
+                </div>
+
+                <div class="sft-item">
+                    <div class="sft-header">
+                        <span class="sft-title">Proyecto VIDA LIMPIA</span>
+                        <span class="sft-group">GRUPO 1103</span>
+                    </div>
+                    <div class="sft-problem">Problemática: Falta de toallas higiénicas en baños escolares e higiene menstrual precaria.</div>
+                    <p class="sft-critique">"Es una propuesta física valiente que requiere evolucionar hacia soluciones STEM. Nuestra investigación propone usar sensores IoT para monitoreo de inventarios, dándole el soporte tecnológico que asegura su sostenibilidad a largo plazo."</p>
+                </div>
+            </div>
+
+            <div class="cite" style="margin-top: 30px;">
+                <p class="cite-text">"Estas propuestas revelan que el problema no es la falta de voluntad o de ideas, sino la falta de procesos pedagógicos que enseñen a usar las TIC para modelar y ejecutar la acción social de forma estructurada."</p>
+                <span class="cite-author">Análisis de Campo - Universidad UTEL</span>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3.3: PROBLEMAS Y VIABILIDAD -->
+        <section id="problemas" class="section">
+            <div class="grid grid-2">
+                <div class="card">
+                    <h3><i class="fa-solid fa-triangle-exclamation"></i> Problemáticas Sociales y TIC</h3>
+                    <p><strong>TIC:</strong> Baja interacción docente-estudiante por enfoques memorísticos.<br><strong>Social:</strong> Falta de seguimiento tras crisis comunitarias y desmotivación por una currícula desconectada de la realidad local.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-check-double"></i> Viabilidad Técnica</h3>
+                    <p>Viable porque aprovecha infraestructura gratuita (Google Workspace, Canva, Scratch) y equipos ya existentes (Computadores para Educar). Confiable por basarse en analíticas de participación real verificables.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: CONCLUSIONES Y ALCANCES -->
+        <section id="conclusiones" class="section">
+            <div class="card" style="border-left: 10px solid var(--primary-deep); background: var(--primary-light);">
+                <h3><i class="fa-solid fa-flag-checkered"></i> Alcances y Limitaciones</h3>
+                <p><strong>Alcance:</strong> Demostrar que la verdadera transformación digital depende de la mediación pedagógica, logrando que la tecnología sane el tejido social.<br><strong>Limitación:</strong> Dependencia de la conectividad institucional y la posible resistencia al cambio metodológico docente.</p>
+            </div>
+            <div class="card" style="margin-top: 25px;">
+                <p><strong>Conclusión Final:</strong> La tecnología en Soacha debe ser el puente que reconecte la escuela con la vida comunitaria, transformando el "uso instrumental" en "autoría transformadora".</p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4.2: LOGROS -->
+        <section id="logros" class="section">
+            <div class="grid grid-2">
+                <div class="card metric-item">
+                    <span class="metric-val">80%</span>
+                    <span class="metric-label">Impacto Cuantitativo Esperado</span>
+                    <p style="font-size: 16px; margin-top: 15px;">Docentes implementando retos comunitarios críticos mediadores de TIC.</p>
+                </div>
+                <div class="card metric-item">
+                    <span class="metric-val">40%</span>
+                    <span class="metric-label">Impacto Cualitativo Esperado</span>
+                    <p style="font-size: 16px; margin-top: 15px;">Incremento en la calidad de la interacción y la producción de contenidos originales.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: REFERENCIAS -->
+        <section id="referencias" class="section">
+            <div class="card">
+                <h3><i class="fa-solid fa-quote-right"></i> Referencias Bibliográficas (APA)</h3>
+                <div class="biblio-item">Alvarado, M. (2014). Retroalimentación en educación en línea: una estrategia para la construcción del conocimiento. <em>RIED</em>, 17(2), 59–73.</div>
+                <div class="biblio-item">Area, M., & Adell, J. (2021). <em>Tecnologías digitales y cambio educativo</em>. REICE, 19(4), 83–96.</div>
+                <div class="biblio-item">Kapp, K. M. (2012). <em>The gamification of learning and instruction</em>. Pfeiffer.</div>
+                <div class="biblio-item">UNESCO. (2021). <em>La analítica de aprendizaje para la equidad educativa</em>.</div>
+                <div class="biblio-item">Samsung Electronics Colombia. (2025). <em>Propuestas estudiantiles – Samsung Solve for Tomorrow 2025</em>.</div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            KAREN VANESSA SALCEDO ARELLANO • MAURICIO ALIRIO SANCHEZ BELLO <br>
+            INTEGRACIÓN PEDAGÓGICA DE LAS TIC MÁS ALLÁ DE LA OFIMÁTICA: UN ENFOQUE DESDE SOACHA, CUNDINAMARCA • 2026
+        </footer>
+    </main>
+
+    <script>
+        function showSection(id, element) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            const target = document.getElementById(id);
+            if (target) target.classList.add('active');
+            if (element) element.classList.add('active');
+
+            const titles = {
+                'portada': ['Proyecto Doctoral', 'Integración pedagógica de las TIC más allá de la ofimática: un enfoque desde Soacha, Cundinamarca'],
+                'metodologia': ['1. Metodología de la Investigación', 'Selección y Planteamiento del Caso'],
+                'sujeto': ['1. Metodología de la Investigación', 'Interacción Sujeto-Objeto y Toma de Decisiones'],
+                'contexto': ['2. Contexto del Entorno Educativo', 'Encuadre y Justificación del Caso'],
+                'indicadores': ['2. Contexto del Entorno Educativo', 'Indicadores Críticos en Soacha'],
+                'practicas': ['3. Prácticas relacionadas con las TIC', 'Descripción de la Solución Tecnopedagógica'],
+                'samsung_sft': ['3. Prácticas relacionadas con las TIC', 'Evidencia Comentada: Samsung Solve for Tomorrow'],
+                'problemas': ['3. Prácticas relacionadas con las TIC', 'Problemáticas, Viabilidad y Estrategias'],
+                'conclusiones': ['4. Conclusiones y Cierre', 'Alcances, Limitaciones y Síntesis Final'],
+                'logros': ['4. Conclusiones y Cierre', 'Logros y Alternativas de Acción Futura'],
+                'referencias': ['Fuentes de Consulta', 'Bibliografía Completa APA']
+            };
+
+            if (titles[id]) {
+                document.getElementById('s-title').innerText = titles[id][0];
+                document.getElementById('s-subtitle').innerText = titles[id][1];
+            }
+        }
+    </script>
+</body>
+</html>
